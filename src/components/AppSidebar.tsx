@@ -7,6 +7,7 @@ import {
   Armchair,
   CalendarClock,
   Check,
+  Gift,
   Images,
   ChevronsUpDown,
   Heart,
@@ -61,6 +62,7 @@ const LINK_GROUPS = [
       { href: "/invitaciones", label: "Invitaciones", icon: Mail },
       { href: "/presupuesto", label: "Presupuesto", icon: Wallet },
       { href: "/gastos", label: "Gastos", icon: Receipt },
+      { href: "/regalos", label: "Regalos", icon: Gift },
     ],
   },
   {

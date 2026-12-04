@@ -15,11 +15,13 @@ export function AccountCard({
   payments,
   expenseDescriptionById,
   currency,
+  receivedInGifts,
 }: {
   account: Account;
   payments: ExpensePayment[];
   expenseDescriptionById: Record<string, string>;
   currency: string;
+  receivedInGifts: number;
 }) {
   const [showPayments, setShowPayments] = useState(false);
   const total = payments.reduce((sum, p) => sum + p.amount, 0);
@@ -36,6 +38,11 @@ export function AccountCard({
             <p className="text-xs text-muted-foreground">
               {account.notes && `${account.notes} · `}
               Pagado desde esta cuenta: <span className="text-foreground">{formatMoney(total, currency)}</span>
+              {receivedInGifts > 0 && (
+                <>
+                  {" · "}Recibido en regalos: <span className="text-foreground">{formatMoney(receivedInGifts, currency)}</span>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -63,7 +70,7 @@ export function AccountCard({
               </>
             }
             title={`¿Eliminar la cuenta "${account.name}"?`}
-            description="Los pagos que ya la usaban quedarán sin cuenta asignada. Esta acción no se puede deshacer."
+            description="Los pagos y regalos que ya la usaban quedarán sin cuenta asignada. Esta acción no se puede deshacer."
             onConfirm={() => deleteAccount(account.id)}
             successMessage="Cuenta eliminada"
           />

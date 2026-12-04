@@ -6,6 +6,7 @@ import { checkCatalogName } from "@/lib/catalog-server";
 import { CATALOG_NAME_MAX } from "@/lib/catalog";
 import { recomputeExpensePaid } from "@/lib/expensePayments";
 import { effectiveBudget, formatMoney } from "@/lib/format";
+import { summarizeGifts } from "@/lib/gifts";
 import { dateOnlyStr, todayStrWeddingTz } from "@/lib/dates";
 import { saveUploadedFile } from "@/lib/uploads";
 import { contributorDisplayLabel, CONTRIBUTOR_OPTIONS } from "@/app/(app)/presupuesto/contributorOptions";
@@ -489,17 +490,19 @@ export function registerBudgetTools(server: McpServer) {
     "list_vendors_and_accounts",
     {
       title: "Proveedores y cuentas",
-      description: "Directorio de proveedores (con contacto, teléfono y total de gastos asociados) y cuentas de dinero (con lo pagado desde cada una).",
+      description: "Directorio de proveedores (con contacto, teléfono y total de gastos asociados) y cuentas de dinero (con lo pagado desde cada una y lo recibido en regalos).",
       annotations: { readOnlyHint: true },
     },
     async (ctx) => {
       const a = auth(ctx);
-      const [vendors, accounts, expenses] = await Promise.all([
+      const [vendors, accounts, expenses, gifts] = await Promise.all([
         prisma.vendor.findMany({ where: { weddingId: a.weddingId }, orderBy: { name: "asc" } }),
         prisma.account.findMany({ where: { weddingId: a.weddingId }, orderBy: { name: "asc" } }),
         prisma.expense.findMany({ where: { weddingId: a.weddingId } }),
+        prisma.gift.findMany({ where: { weddingId: a.weddingId } }),
       ]);
       const payments = await prisma.expensePayment.findMany({ where: { expenseId: { in: expenses.map((e) => e.id) } } });
+      const received = new Map(summarizeGifts(gifts, accounts, payments).accounts.map((x) => [x.id, x.received]));
       const key = (s: string) => s.trim().toLowerCase();
       return json({
         vendors: vendors.map((v) => {
@@ -520,6 +523,7 @@ export function registerBudgetTools(server: McpServer) {
           name: x.name,
           notes: x.notes || null,
           paidFromAccount: payments.filter((p) => p.accountId === x.id).reduce((n, p) => n + p.amount, 0),
+          receivedInGifts: received.get(x.id) ?? 0,
         })),
       });
     }
@@ -571,7 +575,7 @@ export function registerBudgetTools(server: McpServer) {
     "manage_account",
     {
       title: "Crear, editar o eliminar una cuenta",
-      description: "Cuentas o fuentes de dinero de las que salen los pagos (ej. «Efectivo»). action=create (name), update (accountId) o delete (accountId).",
+      description: "Cuentas o fuentes de dinero de las que salen los pagos y donde se reciben los regalos (ej. «Efectivo»). action=create (name), update (accountId) o delete (accountId).",
       inputSchema: z.object({
         action: z.enum(["create", "update", "delete"]),
         accountId: objectId.optional(),

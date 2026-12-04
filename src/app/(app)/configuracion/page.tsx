@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { LabelManager } from "@/app/(app)/configuracion/LabelManager";
 import { McpTokensCard } from "@/app/(app)/configuracion/McpTokensCard";
 import { publicOrigin } from "@/lib/guestInvitations";
+import { summarizeGifts } from "@/lib/gifts";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,8 @@ export default async function ConfiguracionPage() {
     where: { expenseId: { in: expenses.map((e) => e.id) }, accountId: { not: null } },
     orderBy: { date: "desc" },
   });
+  const gifts = await prisma.gift.findMany({ where: { weddingId } });
+  const receivedByAccount = Object.fromEntries(summarizeGifts(gifts, accounts, []).accounts.map((a) => [a.id, a.received]));
   const expenseDescriptionById = Object.fromEntries(expenses.map((e) => [e.id, e.description]));
   const paymentsByAccount: Record<string, typeof payments> = {};
   for (const payment of payments) {
@@ -159,7 +162,7 @@ export default async function ConfiguracionPage() {
             <EmptyState
               icon={Landmark}
               title="Todavía no hay cuentas"
-              description="Las cuentas son de dónde sale el dinero de cada pago (ej. «Cuenta de ahorros», «Efectivo»)."
+              description="Las cuentas son de dónde sale el dinero de cada pago y dónde se reciben los regalos (ej. «Cuenta de ahorros», «Efectivo»)."
             />
           ) : (
             <div className="space-y-2">
@@ -170,6 +173,7 @@ export default async function ConfiguracionPage() {
                   payments={paymentsByAccount[account.id] ?? []}
                   expenseDescriptionById={expenseDescriptionById}
                   currency={currency}
+                  receivedInGifts={receivedByAccount[account.id] ?? 0}
                 />
               ))}
             </div>
