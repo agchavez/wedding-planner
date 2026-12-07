@@ -258,8 +258,30 @@ model BudgetContribution {
   updatedAt   DateTime  @updatedAt
 }
 
-// Cuenta/fuente de dinero desde la que se pagan los gastos (ej. "Cuenta de ahorros",
-// "Efectivo"), gestionada en Configuración. Igual que Vendor: solo alimenta el selector de
+// Regalo recibido: dinero (transferencia o sobre) u objeto. Va aparte del presupuesto, que
+// sale de los aportes (ver lib/gifts.ts).
+model Gift {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  weddingId   String    @db.ObjectId
+  // Referencia suelta a Guest.id; giverName se conserva aunque se elimine el invitado.
+  guestId     String?   @db.ObjectId
+  giverName   String
+  kind        String    @default("transfer") // transfer | envelope | item
+  amount      Float     @default(0)
+  // Qué objeto se regaló (solo kind = item).
+  description String    @default("")
+  // Referencia suelta a Account.id — en qué cuenta quedó el dinero. Null = sin especificar.
+  accountId   String?   @db.ObjectId
+  date        DateTime?
+  notes       String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([weddingId])
+}
+
+// Cuenta/fuente de dinero desde la que se pagan los gastos y donde se reciben los regalos
+// (ej. "Cuenta de ahorros", "Efectivo"), gestionada en Configuración. Igual que Vendor: solo alimenta el selector de
 // ExpensePayment, no es una relación estricta.
 model Account {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId

@@ -22,6 +22,7 @@ export async function createAccount(formData: FormData): Promise<{ error: string
 
   revalidatePath("/configuracion");
   revalidatePath("/gastos");
+  revalidatePath("/regalos");
 }
 
 export async function updateAccount(id: string, formData: FormData): Promise<{ error: string } | void> {
@@ -33,6 +34,7 @@ export async function updateAccount(id: string, formData: FormData): Promise<{ e
 
   revalidatePath("/configuracion");
   revalidatePath("/gastos");
+  revalidatePath("/regalos");
 }
 
 export async function deleteAccount(id: string) {
@@ -42,4 +44,5 @@ export async function deleteAccount(id: string) {
 
   revalidatePath("/configuracion");
   revalidatePath("/gastos");
+  revalidatePath("/regalos");
 }

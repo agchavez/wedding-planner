@@ -38,9 +38,10 @@ App personal para planificar una boda de principio a fin: presupuesto, invitados
 | Módulo | Descripción |
 |---|---|
 | 💰 **Presupuesto** | Categorías de gasto con alertas cuando se supera el límite asignado |
+| 🎁 **Regalos** | Registro de lo recibido (transferencias, sobres u objetos), quién lo dio y en qué cuenta quedó; aparte del presupuesto |
 | 👥 **Invitados** | Lista por lado (novia / novio / ambos), etiquetas con color, búsqueda, acciones masivas, mesa y confirmación |
 | 💌 **Invitaciones** | Invitación digital con enlace personal por invitado (`/i/<token>`), sobre animado, RSVP, cuenta regresiva y calendario; envío por WhatsApp con vista previa personalizada y seguimiento (enviada → vista → confirmó) |
-| 🤖 **Asistente IA (MCP)** | Servidor MCP en `/api/mcp` para que Claude gestione invitados, etiquetas e invitaciones |
+| 🤖 **Asistente IA (MCP)** | Servidor MCP en `/api/mcp` para que Claude gestione invitados, invitaciones, dinero, regalos y planificación |
 | 🎵 **Canciones** | Playlist del evento organizada por categoría |
 | 🕐 **Línea de tiempo** | Cronograma del día del evento |
 | 🪑 **Distribución** | Editor visual tipo "Lego" para el layout del salón — mesas, escenario, pista de baile, zona de fotos |
@@ -119,7 +120,7 @@ claude mcp add --transport http wedplan https://wedding.partners.hn/api/mcp \
   --header "Authorization: Bearer wp_mcp_…"
 ```
 
-Herramientas: `wedding_overview`, `list_guests`, `add_guests`, `update_guest`, `list_labels`, `get_invitation_links`, `mark_invitations_sent`, `rsvp_responses`, `get_invitation_design`, `update_invitation_design`. Todo cambio queda en la auditoría como "(vía asistente de IA)".
+Herramientas: `wedding_overview`, `list_guests`, `add_guests`, `update_guest`, `list_labels`, `get_invitation_links`, `mark_invitations_sent`, `rsvp_responses`, `get_invitation_design`, `update_invitation_design`; para regalos, `list_gifts`, `add_gifts`, `update_gift` y `delete_gifts`. Todo cambio queda en la auditoría como "(vía asistente de IA)".
 
 ## 🚢 Despliegue
 
